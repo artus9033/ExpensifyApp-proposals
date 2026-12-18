@@ -112,7 +112,19 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           which bun
+          # `-x lint` does not cover the lintVital* tasks that release assembly runs in every module, and
+          # lint crashes on some third-party Kotlin modules (NoSuchMethodError in LightClassUtil). Skip them all.
+          cat > "$RUNNER_TEMP/skip-lint-vital.gradle" <<'EOF'
+          allprojects {
+            tasks.configureEach { task ->
+              if (task.name.startsWith('lintVital')) {
+                task.enabled = false
+              }
+            }
+          }
+          EOF
           ./gradlew assembleAdhocRelease -PreactNativeArchitectures=arm64-v8a,x86_64 -x lint \
+            --init-script "$RUNNER_TEMP/skip-lint-vital.gradle" \
             --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1536m" \
             -Pkotlin.compiler.execution.strategy=in-process
