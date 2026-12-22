@@ -295,10 +295,6 @@ function Expensify() {
         return null;
     }
 
-    if (updateRequired) {
-        throw new Error(CONST.ERROR.UPDATE_REQUIRED);
-    }
-
     return (
         <>
             {shouldInit && <GlobalModals />}
